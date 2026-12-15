@@ -2,6 +2,10 @@
 
 这是 `guizang-ppt-skill` skill 的组件手册。template.html 已经定义好了所有样式，这里只写"这个组件长什么样、怎么用"。
 
+## 设计系统共享组件（可选）
+
+除了下面这些模板类，模板里还内置了三个 skill 共用的 `gz-*` 组件（封面、大数字、引言、流程、对比、图框、图片网格、条目清单、页眉页脚），结构和字段见 `references/gz-components.md`（自动生成）。模板类覆盖不到时再用；字号用文档里的 `gz-t-<角色>` 类。
+
 ## 目录
 
 - [基础 Slide 外壳](#基础-slide-外壳)
@@ -23,13 +27,13 @@
 
 ## 基础 Slide 外壳
 
-每一页都是一个 `<section class="slide ...">`。必须包含 `data-theme` 属性（`light` 或 `dark`），JS 翻页时会根据这个属性切换背景。
+每一页都是一个 `<section class="slide ...">`，用 class `light` 或 `dark` 标明深浅，JS 翻页时据此切换背景。**不要在 section 上写配色主题**：`data-theme="ink-classic"` 这类配色主题只写在 `<html>` 上（见 themes.md）。深色页里文字、线条、强调色的语义变量（`--text-*`、`--line-*`、`--accent-ink`）会自动切到深底版本。
 
 ```html
-<section class="slide light" data-theme="light">   <!-- 浅色页 -->
-<section class="slide dark" data-theme="dark">     <!-- 深色页 -->
-<section class="slide light hero" data-theme="light">  <!-- Hero 页：浅色 + 薄遮罩透出 WebGL -->
-<section class="slide dark hero" data-theme="dark">    <!-- Hero 页：深色 + 薄遮罩 -->
+<section class="slide light">   <!-- 浅色页 -->
+<section class="slide dark">     <!-- 深色页 -->
+<section class="slide light hero">  <!-- Hero 页：浅色 + 薄遮罩 -->
+<section class="slide dark hero">    <!-- Hero 页：深色 + 薄遮罩 -->
 ```
 
 **light vs dark 的使用：交替使用**，每 2-3 页切换一次主题，避免连续超过 3 页同色。翻页时 WebGL 背景会自动在两个 shader 之间渐变过渡。
@@ -255,9 +259,11 @@
 
 ### 关键约束（血泪经验，不要违反）
 
-1. **必须用 `height:Nvh` 固定高度**，不要用 `aspect-ratio`。
-   - 原因：用 aspect-ratio 在网格里会撑破父容器，导致图片堆叠。
-   - 推荐尺寸：`height:18vh` (紧凑条形) / `22vh` (标准网格) / `26vh` (突出展示) / `28vh` (大图)。
+1. **图片网格必须用 `height:Nvh` 固定高度**，不要用 `aspect-ratio`。
+   - 原因：网格里用 aspect-ratio 容易撑破父容器，导致图片堆叠。
+   - 推荐尺寸：`.h-16` (小型面板) / `.h-18` (紧凑条形) / `.h-22` (标准网格) / `.h-26` (突出展示) / `.h-28` (大图)。
+   - 单张主图可以用模板提供的比例类：`.r-16x9` / `.r-16x10` / `.r-4x3` / `.r-3x2` / `.r-3x4` / `.r-1x1`。
+   - 同一组图片必须使用同一个高度类,不要一张 `25vh`、一张 `21vh` 混用。
 
 2. **`object-position:top center`（已在 CSS 里设好）**，只允许裁掉底部。
    - 严禁裁剪左右和顶部 —— 这是图片的核心身份信息区。
@@ -271,7 +277,11 @@
    </div>
    ```
 
-4. **图片与布局其他部分对齐**：figure 单独加 `align-self:end` 让图片贴底。
+4. **图片与布局其他部分对齐**：使用 `.grid-2-7-5` / `.grid-2-6-6` / `.grid-2-8-4` 的 grid 结构自然顶对齐。不要给图片加 `align-self:end`。
+
+5. **信息图 / 截图再设计**：给 `.frame-img` 同时加 `.fit-contain`，避免图内文字和标注被裁切。
+
+6. **用户原始截图比例不合适时**：优先按 `screenshot-framing.md` 做 CleanShot X 式程序化适配;只有截图太长、太窄或需要重构信息时,才重新生成"截图再设计 / UI 情景图"。
 
 ### Frame Caption 变体
 
